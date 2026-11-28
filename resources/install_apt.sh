@@ -10,6 +10,13 @@ if [ ! -z $1 ]; then
 	PROGRESS_FILE=$1
 fi
 
+# Ancien système (sans EXTERNALLY-MANAGED, avant Debian 12) : script d'origine du plugin, inchangé.
+# Le venv n'est utilisé que sur les systèmes récents où pip3 système est refusé (PEP 668).
+if ! ls /usr/lib/python3*/EXTERNALLY-MANAGED >/dev/null 2>&1; then
+	echo "Ancien système détecté (pas de EXTERNALLY-MANAGED) : installation d'origine (resources/install_apt_legacy.sh)"
+	exec /bin/bash "$(dirname "${BASH_SOURCE[0]}")/install_apt_legacy.sh" "$@"
+fi
+
 VENV=${BLEA_VENV:-/opt/blea-venv}
 PYTHON=${VENV}/bin/python3
 

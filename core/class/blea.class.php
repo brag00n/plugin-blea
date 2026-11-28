@@ -33,6 +33,14 @@ class blea extends eqLogic {
 		return is_executable($venv) ? $venv : '/usr/bin/python3';
 	}
 
+	/**
+	 * Système récent (Debian 12+) : pip3 système refusé (PEP 668, fichier EXTERNALLY-MANAGED),
+	 * les dépendances sont dans le venv. Sinon : fonctionnement d'origine du plugin.
+	 */
+	public static function useVenv() {
+		return count(glob('/usr/lib/python3*/EXTERNALLY-MANAGED')) > 0;
+	}
+
 	public static function cronDaily(){
 		self::deamon_stop();
 		self::deamon_start();
@@ -336,7 +344,7 @@ class blea extends eqLogic {
 		$user=$remoteObject->getConfiguration('remoteUser');
 		$device=$remoteObject->getConfiguration('remoteDevice');
 		$script_path = '/home/'.$user.'/blead/resources/blead';
-		$cmd = self::VENV_PATH . '/bin/python3 ' . $script_path . '/blead.py';
+		$cmd = (self::useVenv() ? self::VENV_PATH . '/bin/python3 ' : '/usr/bin/python3 ') . $script_path . '/blead.py';
 		$cmd .= ' --loglevel ' . log::convertLogLevel(log::getLogLevel('blea'));
 		$cmd .= ' --device ' . $device;
 		$cmd .= ' --socketport ' . config::byKey('socketport', 'blea');
@@ -457,6 +465,16 @@ class blea extends eqLogic {
 		$return['log'] = 'blea_update';
 		$return['progress_file'] = jeedom::getTmpFolder('blea') . '/dependance';
 		$return['state'] = 'ok';
+		if (!self::useVenv()) {
+			// Ancien système : vérifications d'origine du plugin
+			if (exec(system::getCmdSudo() . system::get('cmd_check') . '-E "python3\-serial|python3\-requests|python3\-pyudev|rfkill" | wc -l') < 4) {
+				$return['state'] = 'nok';
+			}
+			if (exec(system::getCmdSudo() . 'pip3 list | grep -E "pyudev|pyserial|requests|bluepy" | wc -l') < 4) {
+				$return['state'] = 'nok';
+			}
+			return $return;
+		}
 		if (exec(system::getCmdSudo() . system::get('cmd_check') . '-E "python3\-venv|bluez|rfkill" | wc -l') < 3) {
 			$return['state'] = 'nok';
 		}
