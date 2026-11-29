@@ -565,7 +565,7 @@ class blea extends eqLogic {
 		self::socket_connection($value,True);
 	}
 
-	public function launch_allremotes(){
+	public static function launch_allremotes(){
 		log::add('blea','info','Launching remotes ...');
 		$remotes = blea_remote::all();
 		foreach ($remotes as $remote) {
@@ -574,7 +574,7 @@ class blea extends eqLogic {
 		}
 	}
 
-	public function send_allremotes(){
+	public static function send_allremotes(){
 		log::add('blea','info','Updating files on remotes ...');
 		$remotes = blea_remote::all();
 		foreach ($remotes as $remote) {
@@ -583,7 +583,7 @@ class blea extends eqLogic {
 		}
 	}
 
-	public function update_allremotes(){
+	public static function update_allremotes(){
 		log::add('blea','info','Updating remotes ...');
 		$remotes = blea_remote::all();
 		foreach ($remotes as $remote) {
@@ -592,7 +592,7 @@ class blea extends eqLogic {
 		}
 	}
 
-	public function stop_allremotes(){
+	public static function stop_allremotes(){
 		log::add('blea','info','Stopping remotes ...');
 		$remotes = blea_remote::all();
 		foreach ($remotes as $remote) {
