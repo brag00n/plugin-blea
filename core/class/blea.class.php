@@ -831,7 +831,7 @@ class blea extends eqLogic {
 		}
 		foreach ($this->getCmd('info') as $cmd) {
 			if (substr($cmd->getLogicalId(),0,7) == 'present' && $cmd->getLogicalId()!= 'present'){
-				$globalPresence += $cmd->execCmd();
+				$globalPresence += (int) $cmd->execCmd();
 			}
 		}
 		if ($globalPresence > 0) {
